@@ -1,0 +1,90 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="form-shell">
+    <div class="form-header">
+        <p class="section-kicker">Become a Host</p>
+        <h3>Create New Listing</h3>
+    </div>
+
+    <form class="listing-form needs-validation" method="POST" action="/listings" novalidate>
+        <div class="form-grid">
+            <div class="field-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Sunlit Beachfront Villa" required>
+                <div class="invalid-feedback">Please enter a title.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="price">Price per night (₹)</label>
+                <input type="number" id="price" name="price" class="form-control" min="0" placeholder="2500" required>
+                <div class="invalid-feedback">Please enter a valid price.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control">
+                    <% categories.forEach((cat) => { %>
+                        <option value="<%= cat %>"><%= cat %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="maxGuests">Max Guests</label>
+                <input type="number" id="maxGuests" name="maxGuests" class="form-control" min="1" max="20" value="4" required>
+            </div>
+
+            <div class="field-group">
+                <label for="bedrooms">Bedrooms</label>
+                <input type="number" id="bedrooms" name="bedrooms" class="form-control" min="0" max="20" value="1" required>
+            </div>
+
+            <div class="field-group">
+                <label for="bathrooms">Bathrooms</label>
+                <input type="number" id="bathrooms" name="bathrooms" class="form-control" min="0.5" max="20" step="0.5" value="1" required>
+            </div>
+
+            <div class="field-group full-width">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control" placeholder="Describe the space, neighborhood, and what guests will love..." required></textarea>
+                <div class="invalid-feedback">Please enter a description.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="location">Location / City</label>
+                <input type="text" id="location" name="location" class="form-control" placeholder="e.g. Goa" required>
+                <div class="invalid-feedback">Please enter a valid location.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="country">Country</label>
+                <input type="text" id="country" name="country" class="form-control" placeholder="e.g. India" required>
+                <div class="invalid-feedback">Please enter a valid country.</div>
+            </div>
+
+            <div class="field-group full-width">
+                <label for="image">Image URL</label>
+                <input type="url" id="image" name="image" class="form-control" placeholder="https://images.unsplash.com/..." data-image-preview="new-listing-preview">
+                <div class="invalid-feedback">Please enter a valid image URL.</div>
+                <img id="new-listing-preview" class="form-image-preview d-none" alt="Listing preview">
+            </div>
+
+            <div class="field-group full-width">
+                <label>Amenities</label>
+                <div class="amenities-checkboxes">
+                    <% amenitiesList.forEach((item) => { %>
+                        <label class="amenity-check">
+                            <input type="checkbox" name="amenities" value="<%= item %>" <%= (item === 'Wi-Fi' || item === 'Kitchen') ? 'checked' : '' %>>
+                            <span><%= item %></span>
+                        </label>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="secondary-btn" href="/listings">Cancel</a>
+            <button type="submit">Publish Listing</button>
+        </div>
+    </form>
+</div>

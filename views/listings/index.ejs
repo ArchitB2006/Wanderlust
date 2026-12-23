@@ -1,0 +1,169 @@
+<% layout("/layouts/boilerplate") %>
+<%
+const categoryIcons = {
+    "Trending": "fa-fire",
+    "Beachfront": "fa-umbrella-beach",
+    "Mountains": "fa-mountain",
+    "Iconic Cities": "fa-city",
+    "Cabins": "fa-house-chimney",
+    "Castles": "fa-chess-rook",
+    "Amazing Pools": "fa-water-ladder",
+    "Camping": "fa-campground",
+    "Farms": "fa-tractor",
+    "Lakefront": "fa-water",
+    "Arctic": "fa-snowflake"
+};
+
+function buildFilterUrl(overrides = {}) {
+    const params = new URLSearchParams();
+    const merged = {
+        q: filters.q || "",
+        category: filters.category || "",
+        minPrice: filters.minPrice || "",
+        maxPrice: filters.maxPrice || "",
+        guests: filters.guests || "",
+        sort: filters.sort || "",
+        ...overrides
+    };
+    Object.entries(merged).forEach(([k, v]) => {
+        if (v !== "" && v !== null && v !== undefined && !(k === "sort" && v === "featured")) {
+            params.set(k, v);
+        }
+    });
+    const qs = params.toString();
+    return qs ? `/listings?${qs}` : "/listings";
+}
+%>
+
+<section class="category-strip" aria-label="Stay categories">
+    <a href="<%= buildFilterUrl({ category: '' }) %>"
+       class="category-chip <%= !filters.category ? 'is-active' : '' %>">
+        <i class="fa-solid fa-border-all"></i>
+        <span>All Stays</span>
+    </a>
+    <% categories.forEach((cat) => { %>
+        <a href="<%= buildFilterUrl({ category: filters.category === cat ? '' : cat }) %>"
+           class="category-chip <%= filters.category === cat ? 'is-active' : '' %>">
+            <i class="fa-solid <%= categoryIcons[cat] || 'fa-house' %>"></i>
+            <span><%= cat %></span>
+        </a>
+    <% }) %>
+</section>
+
+<section class="filter-bar">
+    <form class="filter-form" action="/listings" method="GET">
+        <% if (filters.q) { %>
+            <input type="hidden" name="q" value="<%= filters.q %>">
+        <% } %>
+        <% if (filters.category) { %>
+            <input type="hidden" name="category" value="<%= filters.category %>">
+        <% } %>
+
+        <div class="filter-group">
+            <label for="minPrice">Min ₹</label>
+            <input id="minPrice" type="number" name="minPrice" min="0" placeholder="0" value="<%= filters.minPrice %>">
+        </div>
+
+        <div class="filter-group">
+            <label for="maxPrice">Max ₹</label>
+            <input id="maxPrice" type="number" name="maxPrice" min="0" placeholder="Any" value="<%= filters.maxPrice %>">
+        </div>
+
+        <div class="filter-group">
+            <label for="guestsFilter">Guests</label>
+            <input id="guestsFilter" type="number" name="guests" min="1" max="20" placeholder="Any" value="<%= filters.guests %>">
+        </div>
+
+        <div class="filter-group">
+            <label for="sortFilter">Sort</label>
+            <select id="sortFilter" name="sort">
+                <option value="featured" <%= filters.sort === 'featured' ? 'selected' : '' %>>Featured</option>
+                <option value="price-asc" <%= filters.sort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
+                <option value="price-desc" <%= filters.sort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
+                <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+                <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+            </select>
+        </div>
+
+        <button class="filter-apply-btn" type="submit">Apply</button>
+
+        <% if (filters.q || filters.category || filters.minPrice || filters.maxPrice || filters.guests || (filters.sort && filters.sort !== 'featured')) { %>
+            <a class="filter-reset-link" href="/listings">Clear all</a>
+        <% } %>
+    </form>
+
+    <label class="tax-toggle" for="tax-toggle-switch">
+        <input type="checkbox" id="tax-toggle-switch">
+        <span>Include 12% service fee</span>
+    </label>
+</section>
+
+<div class="results-summary">
+    <p>
+        <strong><%= listings.length %></strong> stay<%= listings.length === 1 ? '' : 's' %>
+        <% if (filters.category) { %>in <strong><%= filters.category %></strong><% } %>
+        <% if (filters.q) { %>matching "<strong><%= filters.q %></strong>"<% } %>
+    </p>
+    <a class="primary-btn btn-compact" href="/listings/new">
+        <i class="fa-solid fa-plus me-1"></i>List your stay
+    </a>
+</div>
+
+<% if (listings.length === 0) { %>
+    <div class="empty-state">
+        <i class="fa-regular fa-compass"></i>
+        <h4>No matching stays found</h4>
+        <p>Try adjusting your search query, price range, or category filter.</p>
+        <a class="primary-btn" href="/listings">Reset all filters</a>
+    </div>
+<% } else { %>
+    <div class="listing-grid">
+        <% listings.forEach((listing) => {
+            const isSaved = wishlistIds && wishlistIds.has(listing._id.toString());
+        %>
+        <article class="listing-card">
+            <div class="listing-card__media">
+                <a href="/listings/<%= listing._id %>">
+                    <img
+                        src="<%= listing.image %>"
+                        alt="<%= listing.title %>"
+                        loading="lazy"
+                        onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80';"
+                    >
+                </a>
+                <span class="listing-card__badge"><%= listing.category || 'Trending' %></span>
+                <button
+                    type="button"
+                    class="wishlist-btn <%= isSaved ? 'is-saved' : '' %>"
+                    data-listing-id="<%= listing._id %>"
+                    aria-label="<%= isSaved ? 'Remove from wishlist' : 'Save to wishlist' %>"
+                    title="<%= isSaved ? 'Saved in wishlist' : 'Save to wishlist' %>"
+                >
+                    <i class="<%= isSaved ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
+                </button>
+            </div>
+
+            <a class="listing-card__body" href="/listings/<%= listing._id %>">
+                <div class="listing-card__top">
+                    <h5 class="listing-card__title"><%= listing.location %>, <%= listing.country %></h5>
+                    <span class="listing-card__rating">
+                        <i class="fa-solid fa-star"></i>
+                        <%= listing.avgRating ? listing.avgRating.toFixed(1) : 'New' %>
+                    </span>
+                </div>
+                <p class="listing-card__subtitle"><%= listing.title %></p>
+                <p class="listing-card__capacity">
+                    Up to <%= listing.maxGuests || 2 %> guests · <%= listing.bedrooms || 1 %> bed<%= (listing.bedrooms || 1) > 1 ? 's' : '' %>
+                </p>
+                <div class="listing-card__price-row">
+                    <span class="listing-card__price" data-base-price="<%= listing.price %>">
+                        ₹<%= listing.price.toLocaleString("en-IN") %>
+                    </span>
+                    <span class="listing-card__unit">/ night</span>
+                    <span class="listing-card__fee-tag d-none">(incl. 12% fee)</span>
+                </div>
+            </a>
+        </article>
+        <% }) %>
+    </div>
+<% } %>

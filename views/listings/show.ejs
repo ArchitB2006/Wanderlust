@@ -1,0 +1,272 @@
+<% layout("/layouts/boilerplate") %>
+<%
+const amenityIcons = {
+    "Wi-Fi": "fa-wifi",
+    "Kitchen": "fa-utensils",
+    "Air conditioning": "fa-wind",
+    "Free parking": "fa-square-parking",
+    "Pool": "fa-water-ladder",
+    "Workspace": "fa-laptop",
+    "Washer": "fa-shirt",
+    "Ocean view": "fa-water",
+    "Mountain view": "fa-mountain",
+    "Fireplace": "fa-fire",
+    "Pets allowed": "fa-paw",
+    "Self check-in": "fa-key"
+};
+const isOwner = currentUser && listing.owner && listing.owner._id.equals(currentUser._id);
+const todayIso = new Date().toISOString().split("T")[0];
+const maxGuests = listing.maxGuests || 2;
+%>
+
+<div class="show-header">
+    <div>
+        <a href="/listings" class="back-link"><i class="fa-solid fa-arrow-left me-1"></i>Back to all stays</a>
+        <h1 class="show-title"><%= listing.title %></h1>
+        <div class="show-submeta">
+            <span>
+                <i class="fa-solid fa-star text-warning"></i>
+                <strong><%= avgRating ? avgRating.toFixed(1) : 'New' %></strong>
+                (<%= listing.reviews.length %> review<%= listing.reviews.length === 1 ? '' : 's' %>)
+            </span>
+            <span>·</span>
+            <span><i class="fa-solid fa-location-dot me-1"></i><%= listing.location %>, <%= listing.country %></span>
+            <span>·</span>
+            <span class="category-pill-inline"><%= listing.category || 'Trending' %></span>
+        </div>
+    </div>
+
+    <div class="show-header-actions">
+        <button
+            type="button"
+            class="secondary-btn wishlist-btn-inline <%= isWishlisted ? 'is-saved' : '' %>"
+            data-listing-id="<%= listing._id %>"
+        >
+            <i class="<%= isWishlisted ? 'fa-solid' : 'fa-regular' %> fa-heart me-1"></i>
+            <span><%= isWishlisted ? 'Saved' : 'Save' %></span>
+        </button>
+    </div>
+</div>
+
+<div class="show-hero">
+    <img
+        src="<%= listing.image %>"
+        alt="<%= listing.title %>"
+        onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80';"
+    >
+</div>
+
+<div class="show-grid">
+    <div class="show-main">
+        <section class="show-section host-bar">
+            <div>
+                <h4>Hosted by <%= listing.owner ? (listing.owner.displayName || listing.owner.email) : 'Wanderlust Host' %></h4>
+                <p class="text-muted mb-0">
+                    <%= maxGuests %> guest<%= maxGuests > 1 ? 's' : '' %> ·
+                    <%= listing.bedrooms || 1 %> bedroom<%= (listing.bedrooms || 1) > 1 ? 's' : '' %> ·
+                    <%= listing.bathrooms || 1 %> bathroom<%= (listing.bathrooms || 1) > 1 ? 's' : '' %>
+                </p>
+            </div>
+            <div class="host-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </section>
+
+        <% if (isOwner) { %>
+            <section class="show-section owner-controls">
+                <div>
+                    <strong>You host this listing</strong>
+                    <p class="mb-0 text-muted small">Manage property details or remove this stay.</p>
+                </div>
+                <div class="detail-actions">
+                    <a class="primary-btn" href="/listings/<%= listing._id %>/edit">Edit Listing</a>
+                    <form class="inline-form" method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
+                          onsubmit="return confirm('Delete this listing permanently?');">
+                        <button type="submit">Delete Listing</button>
+                    </form>
+                </div>
+            </section>
+        <% } %>
+
+        <section class="show-section">
+            <h4>About this place</h4>
+            <p class="show-description"><%= listing.description %></p>
+        </section>
+
+        <section class="show-section">
+            <h4>What this place offers</h4>
+            <% const amenities = listing.amenities && listing.amenities.length ? listing.amenities : ['Wi-Fi', 'Kitchen']; %>
+            <div class="amenities-grid">
+                <% amenities.forEach((item) => { %>
+                    <div class="amenity-item">
+                        <i class="fa-solid <%= amenityIcons[item] || 'fa-check' %>"></i>
+                        <span><%= item %></span>
+                    </div>
+                <% }) %>
+            </div>
+        </section>
+
+        <section class="show-section">
+            <h4>Where you'll be</h4>
+            <p class="text-muted"><%= listing.location %>, <%= listing.country %></p>
+            <div
+                id="listing-map"
+                class="listing-map"
+                data-title="<%= listing.title %>"
+                data-location="<%= listing.location %>, <%= listing.country %>"
+                data-lat="<%= listing.geometry && listing.geometry.lat ? listing.geometry.lat : '' %>"
+                data-lng="<%= listing.geometry && listing.geometry.lng ? listing.geometry.lng : '' %>"
+            ></div>
+        </section>
+
+        <section class="show-section reviews-section">
+            <div class="reviews-header">
+                <h4>
+                    <i class="fa-solid fa-star text-warning me-1"></i>
+                    <%= avgRating ? `${avgRating.toFixed(1)} · ` : '' %><%= listing.reviews.length %> Review<%= listing.reviews.length === 1 ? '' : 's' %>
+                </h4>
+            </div>
+
+            <% if (listing.reviews && listing.reviews.length > 0) { %>
+                <div class="reviews-grid">
+                    <% for (let review of listing.reviews) { %>
+                        <article class="review-card">
+                            <div class="review-card__head">
+                                <div>
+                                    <strong><%= review.author ? (review.author.displayName || review.author.email) : 'Guest' %></strong>
+                                    <span class="review-date">
+                                        · <%= new Date(review.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) %>
+                                    </span>
+                                </div>
+                                <div class="review-stars" aria-label="<%= review.rating %> out of 5 stars">
+                                    <% for (let s = 1; s <= 5; s++) { %>
+                                        <i class="<%= s <= review.rating ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <p class="review-comment"><%= review.comment %></p>
+                            <% if (currentUser && review.author && review.author._id.equals(currentUser._id)) { %>
+                                <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete Review</button>
+                                </form>
+                            <% } %>
+                        </article>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <p class="text-muted">No reviews yet. Be the first to review this stay!</p>
+            <% } %>
+
+            <div class="review-form-box">
+                <h5>Leave a review</h5>
+                <% if (currentUser) { %>
+                    <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Your rating</label>
+                            <div class="star-rating-input">
+                                <% for (let r = 5; r >= 1; r--) { %>
+                                    <input type="radio" id="star-<%= r %>" name="review[rating]" value="<%= r %>" <%= r === 5 ? 'checked' : '' %>>
+                                    <label for="star-<%= r %>" title="<%= r %> stars"><i class="fa-solid fa-star"></i></label>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label fw-bold">Comment</label>
+                            <textarea id="comment" name="review[comment]" rows="3" class="form-control" required minlength="3"
+                                      placeholder="Share your experience about the stay, location, and host..."></textarea>
+                            <div class="invalid-feedback">Please write at least 3 characters.</div>
+                        </div>
+                        <button type="submit" class="primary-btn">Submit Review</button>
+                    </form>
+                <% } else { %>
+                    <p class="mb-0">
+                        <a href="/login">Log in</a> to share a review for this stay.
+                    </p>
+                <% } %>
+            </div>
+        </section>
+    </div>
+
+    <aside class="booking-sidebar">
+        <div class="booking-card" data-price-per-night="<%= listing.price %>">
+            <div class="booking-card__header">
+                <div>
+                    <span class="booking-price">₹<%= listing.price.toLocaleString("en-IN") %></span>
+                    <span class="text-muted">/ night</span>
+                </div>
+                <span class="booking-rating">
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <%= avgRating ? avgRating.toFixed(1) : 'New' %>
+                </span>
+            </div>
+
+            <% if (isOwner) { %>
+                <div class="alert alert-info mb-0">
+                    You are the host of this property. View guest reservations in <a href="/bookings">Trips &amp; Reservations</a>.
+                </div>
+            <% } else { %>
+                <form id="booking-form" action="/listings/<%= listing._id %>/bookings" method="POST" class="needs-validation" novalidate>
+                    <div class="booking-dates">
+                        <div class="booking-field">
+                            <label for="checkIn">Check-in</label>
+                            <input type="date" id="checkIn" name="booking[checkIn]" min="<%= todayIso %>" required>
+                        </div>
+                        <div class="booking-field">
+                            <label for="checkOut">Check-out</label>
+                            <input type="date" id="checkOut" name="booking[checkOut]" min="<%= todayIso %>" required>
+                        </div>
+                    </div>
+
+                    <div class="booking-field mt-2">
+                        <label for="guests">Guests</label>
+                        <select id="guests" name="booking[guests]" required>
+                            <% for (let g = 1; g <= maxGuests; g++) { %>
+                                <option value="<%= g %>"><%= g %> guest<%= g > 1 ? 's' : '' %></option>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div id="booking-breakdown" class="booking-breakdown d-none">
+                        <div class="breakdown-row">
+                            <span id="breakdown-nights-label">₹<%= listing.price.toLocaleString("en-IN") %> × 1 night</span>
+                            <span id="breakdown-subtotal">₹0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Wanderlust service fee (12%)</span>
+                            <span id="breakdown-fee">₹0</span>
+                        </div>
+                        <hr>
+                        <div class="breakdown-row breakdown-total">
+                            <span>Total</span>
+                            <span id="breakdown-total">₹0</span>
+                        </div>
+                    </div>
+
+                    <p id="booking-date-error" class="text-danger small mt-2 d-none"></p>
+
+                    <% if (currentUser) { %>
+                        <button type="submit" id="reserve-btn" class="primary-btn w-100 mt-3">Reserve</button>
+                    <% } else { %>
+                        <a href="/login" class="primary-btn w-100 mt-3">Log in to Reserve</a>
+                    <% } %>
+                </form>
+                <p class="booking-note">You won't be charged yet</p>
+            <% } %>
+
+            <% if (upcomingBookings && upcomingBookings.length > 0) { %>
+                <div class="booked-dates-box">
+                    <h6>Currently booked dates</h6>
+                    <ul>
+                        <% upcomingBookings.forEach((b) => { %>
+                            <li>
+                                <%= new Date(b.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) %>
+                                –
+                                <%= new Date(b.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </div>
+            <% } %>
+        </div>
+    </aside>
+</div>

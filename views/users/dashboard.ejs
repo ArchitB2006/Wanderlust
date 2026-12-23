@@ -1,0 +1,75 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="page-section-head">
+    <div>
+        <p class="section-kicker">Account</p>
+        <h3>Welcome, <%= profileUser.displayName || profileUser.email %></h3>
+        <p class="text-muted mb-0"><%= profileUser.email %></p>
+    </div>
+    <a class="primary-btn btn-compact" href="/listings/new">
+        <i class="fa-solid fa-plus me-1"></i>Host a new stay
+    </a>
+</div>
+
+<div class="stats-grid">
+    <a class="stat-card" href="/bookings">
+        <i class="fa-solid fa-suitcase-rolling"></i>
+        <div>
+            <span class="stat-number"><%= confirmedTripsCount %></span>
+            <span class="stat-label">Confirmed Trips</span>
+        </div>
+    </a>
+    <a class="stat-card" href="#hosted-stays">
+        <i class="fa-solid fa-house-chimney"></i>
+        <div>
+            <span class="stat-number"><%= hostedListings.length %></span>
+            <span class="stat-label">Hosted Listings</span>
+        </div>
+    </a>
+    <a class="stat-card" href="/wishlist">
+        <i class="fa-solid fa-heart"></i>
+        <div>
+            <span class="stat-number"><%= wishlistListings.length %></span>
+            <span class="stat-label">Saved in Wishlist</span>
+        </div>
+    </a>
+</div>
+
+<section id="hosted-stays" class="mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Your Hosted Listings</h4>
+        <a class="ghost-btn btn-compact" href="/bookings">View Guest Reservations</a>
+    </div>
+
+    <% if (hostedListings.length === 0) { %>
+        <div class="empty-state empty-state--compact">
+            <p class="mb-2">You haven't listed any properties yet.</p>
+            <a class="primary-btn btn-compact" href="/listings/new">Create your first listing</a>
+        </div>
+    <% } else { %>
+        <div class="listing-grid">
+            <% hostedListings.forEach((listing) => { %>
+                <article class="listing-card">
+                    <div class="listing-card__media">
+                        <a href="/listings/<%= listing._id %>">
+                            <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy">
+                        </a>
+                        <span class="listing-card__badge"><%= listing.category || 'Trending' %></span>
+                    </div>
+                    <div class="listing-card__body">
+                        <h5 class="listing-card__title"><%= listing.title %></h5>
+                        <p class="listing-card__subtitle"><%= listing.location %>, <%= listing.country %></p>
+                        <div class="listing-card__price-row mb-3">
+                            <span class="listing-card__price">₹<%= listing.price.toLocaleString("en-IN") %></span>
+                            <span class="listing-card__unit">/ night</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="ghost-btn btn-compact flex-fill" href="/listings/<%= listing._id %>">View</a>
+                            <a class="secondary-btn btn-compact flex-fill" href="/listings/<%= listing._id %>/edit">Edit</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</section>

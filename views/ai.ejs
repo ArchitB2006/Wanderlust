@@ -1,0 +1,27 @@
+<% layout("/layouts/boilerplate") %>
+
+<section class="ai-page" aria-labelledby="ai-title">
+    <div class="ai-heading">
+        <p class="section-kicker">Your travel companion</p>
+        <h3 id="ai-title">Ask Wanderlust AI</h3>
+        <p>Get ideas for destinations, itineraries, food, and trip planning.</p>
+    </div>
+
+    <div class="ai-chat" aria-label="Wanderlust AI chat">
+        <div class="ai-messages" id="ai-messages" role="log" aria-live="polite">
+            <p class="ai-message ai-message--assistant">
+                Hi! Tell me where you’re thinking of going, or ask me to help plan a trip.
+            </p>
+        </div>
+
+        <form class="ai-form" id="ai-form">
+            <label class="visually-hidden" for="ai-input">Message Wanderlust AI</label>
+            <textarea id="ai-input" name="message" rows="2" maxlength="2000"
+                placeholder="Ask about a destination or itinerary..." required></textarea>
+            <button class="primary-btn" id="ai-send" type="submit">Send</button>
+        </form>
+        <p class="ai-status" id="ai-status" role="status"></p>
+    </div>
+</section>
+
+<script src="/js/ai-chat.js" defer></script>

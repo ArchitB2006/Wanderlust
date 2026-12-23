@@ -1,0 +1,74 @@
+<nav class="navbar navbar-expand-lg site-navbar">
+  <div class="container-fluid nav-shell">
+    <a class="navbar-brand brand-mark" href="/listings">
+      <i class="fa-solid fa-compass"></i>
+      <span>Wanderlust</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
+      aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse nav-collapse-layout" id="main-navigation">
+      <form class="nav-search" action="/listings" method="GET" role="search">
+        <input
+          type="search"
+          name="q"
+          class="nav-search__input"
+          placeholder="Search destinations, stays..."
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          aria-label="Search destinations"
+        >
+        <span class="nav-search__divider" aria-hidden="true"></span>
+        <select name="guests" class="nav-search__guests" aria-label="Guests">
+          <option value="">Guests</option>
+          <% for (let g = 1; g <= 8; g++) { %>
+            <option value="<%= g %>"><%= g %>+ guest<%= g > 1 ? 's' : '' %></option>
+          <% } %>
+        </select>
+        <button class="nav-search__btn" type="submit" aria-label="Search stays">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </form>
+
+      <div class="navbar-nav nav-links ms-auto">
+        <a class="nav-link <%= currentPath === '/listings' ? 'active-nav' : '' %>" href="/listings">Explore</a>
+        <a class="nav-link <%= currentPath === '/ai' ? 'active-nav' : '' %>" href="/ai">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Wanderlust AI
+        </a>
+        <a class="nav-link host-cta <%= currentPath === '/listings/new' ? 'active-nav' : '' %>" href="/listings/new">
+          Host your home
+        </a>
+
+        <% if (currentUser) { %>
+          <a class="nav-link <%= currentPath === '/bookings' ? 'active-nav' : '' %>" href="/bookings">Trips</a>
+          <a class="nav-link <%= currentPath === '/wishlist' ? 'active-nav' : '' %>" href="/wishlist">Wishlist</a>
+          <div class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle user-pill" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-regular fa-circle-user"></i>
+              <span><%= currentUser.displayName || currentUser.email %></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+              <li><a class="dropdown-item" href="/dashboard"><i class="fa-solid fa-gauge me-2"></i>Dashboard</a></li>
+              <li><a class="dropdown-item" href="/bookings"><i class="fa-solid fa-suitcase-rolling me-2"></i>My Trips & Reservations</a></li>
+              <li><a class="dropdown-item" href="/wishlist"><i class="fa-regular fa-heart me-2"></i>Saved Wishlist</a></li>
+              <li><a class="dropdown-item" href="/listings/new"><i class="fa-solid fa-plus me-2"></i>Create Listing</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="POST" action="/logout" class="m-0">
+                  <button type="submit" class="dropdown-item text-danger">
+                    <i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log out
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        <% } else { %>
+          <a class="nav-link" href="/login">Log in</a>
+          <a class="nav-link signup-pill" href="/signup">Sign up</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

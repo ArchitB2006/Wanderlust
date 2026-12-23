@@ -1,0 +1,118 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="page-section-head">
+    <div>
+        <p class="section-kicker">Reservations</p>
+        <h3>My Trips &amp; Host Bookings</h3>
+    </div>
+    <a class="primary-btn btn-compact" href="/listings">Explore Stays</a>
+</div>
+
+<section class="bookings-block">
+    <h4 class="mb-3"><i class="fa-solid fa-suitcase-rolling me-2 text-accent"></i>My Trips</h4>
+    <% if (myTrips.length === 0) { %>
+        <div class="empty-state empty-state--compact">
+            <p class="mb-2">You haven't booked any trips yet.</p>
+            <a class="ghost-btn" href="/listings">Find your next stay</a>
+        </div>
+    <% } else { %>
+        <div class="bookings-list">
+            <% myTrips.forEach((trip) => { %>
+                <article class="booking-row-card">
+                    <% if (trip.listing) { %>
+                        <img
+                            src="<%= trip.listing.image %>"
+                            alt="<%= trip.listing.title %>"
+                            class="booking-row-card__img"
+                        >
+                        <div class="booking-row-card__info">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h5 class="mb-0">
+                                    <a href="/listings/<%= trip.listing._id %>"><%= trip.listing.title %></a>
+                                </h5>
+                                <span class="status-badge status-badge--<%= trip.status %>"><%= trip.status %></span>
+                            </div>
+                            <p class="text-muted mb-1"><%= trip.listing.location %>, <%= trip.listing.country %></p>
+                            <p class="mb-1">
+                                <strong>Dates:</strong>
+                                <%= new Date(trip.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                                →
+                                <%= new Date(trip.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                                (<%= trip.nights %> night<%= trip.nights > 1 ? 's' : '' %>)
+                            </p>
+                            <p class="mb-0">
+                                <strong>Guests:</strong> <%= trip.guests %> ·
+                                <strong>Total:</strong> ₹<%= trip.totalPrice.toLocaleString("en-IN") %>
+                                <span class="text-muted small">(incl. ₹<%= trip.serviceFee.toLocaleString("en-IN") %> service fee)</span>
+                            </p>
+                        </div>
+                    <% } else { %>
+                        <div class="booking-row-card__info">
+                            <h5>Listing no longer available</h5>
+                            <span class="status-badge status-badge--<%= trip.status %>"><%= trip.status %></span>
+                        </div>
+                    <% } %>
+
+                    <div class="booking-row-card__actions">
+                        <% if (trip.listing) { %>
+                            <a class="secondary-btn btn-compact" href="/listings/<%= trip.listing._id %>">View Stay</a>
+                        <% } %>
+                        <% if (trip.status === 'confirmed') { %>
+                            <form method="POST" action="/bookings/<%= trip._id %>/cancel"
+                                  onsubmit="return confirm('Cancel this reservation?');">
+                                <button type="submit" class="btn btn-outline-danger rounded-pill px-3">Cancel</button>
+                            </form>
+                        <% } %>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</section>
+
+<section class="bookings-block mt-5">
+    <h4 class="mb-3"><i class="fa-solid fa-house-user me-2 text-accent"></i>Guest Reservations at Your Stays</h4>
+    <% if (hostReservations.length === 0) { %>
+        <div class="empty-state empty-state--compact">
+            <p class="mb-0">No guests have booked your hosted properties yet.</p>
+        </div>
+    <% } else { %>
+        <div class="bookings-list">
+            <% hostReservations.forEach((resv) => { %>
+                <article class="booking-row-card">
+                    <% if (resv.listing) { %>
+                        <img
+                            src="<%= resv.listing.image %>"
+                            alt="<%= resv.listing.title %>"
+                            class="booking-row-card__img"
+                        >
+                    <% } %>
+                    <div class="booking-row-card__info">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h5 class="mb-0"><%= resv.listing ? resv.listing.title : 'Listing removed' %></h5>
+                            <span class="status-badge status-badge--<%= resv.status %>"><%= resv.status %></span>
+                        </div>
+                        <p class="text-muted mb-1">
+                            Guest: <strong><%= resv.guest ? (resv.guest.displayName || resv.guest.email) : 'Guest' %></strong>
+                            (<%= resv.guests %> guest<%= resv.guests > 1 ? 's' : '' %>)
+                        </p>
+                        <p class="mb-0">
+                            <%= new Date(resv.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                            →
+                            <%= new Date(resv.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                            · <strong>Payout total:</strong> ₹<%= resv.totalPrice.toLocaleString("en-IN") %>
+                        </p>
+                    </div>
+                    <div class="booking-row-card__actions">
+                        <% if (resv.status === 'confirmed') { %>
+                            <form method="POST" action="/bookings/<%= resv._id %>/cancel"
+                                  onsubmit="return confirm('Cancel this guest reservation?');">
+                                <button type="submit" class="btn btn-outline-danger rounded-pill px-3">Cancel</button>
+                            </form>
+                        <% } %>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</section>

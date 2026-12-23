@@ -1,0 +1,47 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="page-section-head">
+    <div>
+        <p class="section-kicker">Saved Stays</p>
+        <h3>Your Wishlist</h3>
+    </div>
+    <a class="secondary-btn btn-compact" href="/listings">Explore more stays</a>
+</div>
+
+<% if (listings.length === 0) { %>
+    <div class="empty-state">
+        <i class="fa-regular fa-heart"></i>
+        <h4>No saved stays yet</h4>
+        <p>Tap the heart icon on any listing to save it here for your next trip.</p>
+        <a class="primary-btn" href="/listings">Discover Stays</a>
+    </div>
+<% } else { %>
+    <div class="listing-grid">
+        <% listings.forEach((listing) => { %>
+            <article class="listing-card">
+                <div class="listing-card__media">
+                    <a href="/listings/<%= listing._id %>">
+                        <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy">
+                    </a>
+                    <span class="listing-card__badge"><%= listing.category || 'Trending' %></span>
+                    <button
+                        type="button"
+                        class="wishlist-btn is-saved"
+                        data-listing-id="<%= listing._id %>"
+                        aria-label="Remove from wishlist"
+                    >
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                </div>
+                <a class="listing-card__body" href="/listings/<%= listing._id %>">
+                    <h5 class="listing-card__title"><%= listing.location %>, <%= listing.country %></h5>
+                    <p class="listing-card__subtitle"><%= listing.title %></p>
+                    <div class="listing-card__price-row">
+                        <span class="listing-card__price">₹<%= listing.price.toLocaleString("en-IN") %></span>
+                        <span class="listing-card__unit">/ night</span>
+                    </div>
+                </a>
+            </article>
+        <% }) %>
+    </div>
+<% } %>

@@ -1,0 +1,99 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="form-shell">
+    <div class="form-header">
+        <p class="section-kicker">Host Studio</p>
+        <h3>Edit Listing</h3>
+    </div>
+
+    <form class="listing-form needs-validation"
+          method="POST"
+          action="/listings/<%= listing._id %>?_method=PUT"
+          novalidate>
+
+        <div class="form-grid">
+            <div class="field-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" value="<%= listing.title %>" class="form-control" required>
+                <div class="invalid-feedback">Please enter a title.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="price">Price per night (₹)</label>
+                <input type="number" id="price" name="price" value="<%= listing.price %>" class="form-control" min="0" required>
+                <div class="invalid-feedback">Please enter a valid price.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control">
+                    <% categories.forEach((cat) => { %>
+                        <option value="<%= cat %>" <%= listing.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="maxGuests">Max Guests</label>
+                <input type="number" id="maxGuests" name="maxGuests" class="form-control" min="1" max="20" value="<%= listing.maxGuests || 2 %>" required>
+            </div>
+
+            <div class="field-group">
+                <label for="bedrooms">Bedrooms</label>
+                <input type="number" id="bedrooms" name="bedrooms" class="form-control" min="0" max="20" value="<%= listing.bedrooms ?? 1 %>" required>
+            </div>
+
+            <div class="field-group">
+                <label for="bathrooms">Bathrooms</label>
+                <input type="number" id="bathrooms" name="bathrooms" class="form-control" min="0.5" max="20" step="0.5" value="<%= listing.bathrooms || 1 %>" required>
+            </div>
+
+            <div class="field-group full-width">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control" required><%= listing.description %></textarea>
+                <div class="invalid-feedback">Please enter a valid description.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="location">Location / City</label>
+                <input type="text" id="location" name="location" value="<%= listing.location %>" class="form-control" required>
+                <div class="invalid-feedback">Please enter a valid location.</div>
+            </div>
+
+            <div class="field-group">
+                <label for="country">Country</label>
+                <input type="text" id="country" name="country" value="<%= listing.country %>" class="form-control" required>
+                <div class="invalid-feedback">Please enter a valid country.</div>
+            </div>
+
+            <div class="field-group full-width">
+                <label for="image">Image URL</label>
+                <input type="url" id="image" name="image" value="<%= listing.image %>" class="form-control" data-image-preview="edit-listing-preview">
+                <div class="invalid-feedback">Please enter a valid image URL.</div>
+                <% if (listing.image) { %>
+                    <img id="edit-listing-preview" class="form-image-preview" src="<%= listing.image %>" alt="Listing preview">
+                <% } else { %>
+                    <img id="edit-listing-preview" class="form-image-preview d-none" alt="Listing preview">
+                <% } %>
+            </div>
+
+            <div class="field-group full-width">
+                <label>Amenities</label>
+                <div class="amenities-checkboxes">
+                    <% const existingAmenities = listing.amenities || []; %>
+                    <% amenitiesList.forEach((item) => { %>
+                        <label class="amenity-check">
+                            <input type="checkbox" name="amenities" value="<%= item %>" <%= existingAmenities.includes(item) ? 'checked' : '' %>>
+                            <span><%= item %></span>
+                        </label>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="secondary-btn" href="/listings/<%= listing._id %>">Cancel</a>
+            <button type="submit">Update Listing</button>
+        </div>
+    </form>
+</div>
